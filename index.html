@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PatientLog</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PatientLog">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" id="icon" href="">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mut:#64748b;--line:#e2e8f0;--pri:#0f766e;--pri2:#ccfbf1;
+--red:#b91c1c;--redbg:#fee2e2;--amb:#92400e;--ambbg:#fef3c7;--blu:#1d4ed8;--blubg:#dbeafe;--grn:#166534;--grnbg:#dcfce7;--gry:#475569;--grybg:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1117;--card:#151e27;--ink:#e6edf3;--mut:#8b9bab;--line:#24313e;--pri:#2dd4bf;--pri2:#0f3d3a;
+--red:#fca5a5;--redbg:#4c1717;--amb:#fcd34d;--ambbg:#3f2d0a;--blu:#93c5fd;--blubg:#16294d;--grn:#86efac;--grnbg:#0f3a20;--gry:#cbd5e1;--grybg:#243140}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:680px;margin:0 auto;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{border:0;background:var(--card);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;font-size:20px;display:grid;place-items:center;cursor:pointer}
+.ib.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media(prefers-color-scheme:dark){.ib.pri{color:#06201d}}
+.wrap{padding:12px 14px}
+input[type=search],input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media(prefers-color-scheme:dark){.chip.on{color:#06201d}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.pc{cursor:pointer}
+.pc .nm{font-weight:650;font-size:17px}
+.pc .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.pc .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px}
+.pc .meta b{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:650;white-space:normal;text-align:right;max-width:55%}
+.b-overdue{background:var(--redbg);color:var(--red)}.b-soon{background:var(--ambbg);color:var(--amb)}.b-upcoming{background:var(--blubg);color:var(--blu)}
+.b-done{background:var(--grnbg);color:var(--grn)}.b-pre,.b-none{background:var(--grybg);color:var(--gry)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:20px 0 4px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.btn{border:1px solid var(--line);background:var(--card);padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media(prefers-color-scheme:dark){.btn.pri{color:#06201d}}
+.btn.dng{color:var(--red)}
+.btn.blk{display:block;width:100%;margin-top:8px;text-align:center}
+.ms{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ms:last-child{border:0}
+.ms input{width:24px;height:24px;accent-color:var(--pri);flex:none}
+.ms .l{flex:1}.ms .d{font-size:13px;color:var(--mut)}
+.vh{font-weight:650;margin:14px 0 6px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:1;background:var(--grybg);border-radius:10px;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .tg{position:absolute;left:4px;bottom:4px;right:4px;font-size:10.5px;font-weight:650;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .pl{font-size:30px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);position:absolute}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.lb{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+.lb .top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff;gap:8px}
+.lb .top small{opacity:.8;display:block}
+.lb .body{flex:1;min-height:0;display:grid;place-items:center}
+.lb img,.lb video{max-width:100%;max-height:100%;object-fit:contain}
+.lb .bot{display:flex;gap:8px;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.dots{display:flex;gap:14px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pri)}.dots i.on{background:var(--pri)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.pad button{height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;cursor:pointer}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;z-index:200;font-size:14px;max-width:90%}
+.warn{background:var(--ambbg);color:var(--amb);padding:10px 12px;border-radius:12px;font-size:14px;margin-top:10px}
+.mut{color:var(--mut);font-size:13px}
+a{color:var(--pri)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const toUTC=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const days=(a,b)=>Math.round((toUTC(b)-toUTC(a))/864e5);
+const addDays=(s,n)=>{const d=new Date(toUTC(s)+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const fmt=s=>s?new Date(toUTC(s)).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'';
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+
+/* ---------- follow-up schedule (days after operation) ---------- */
+const MILESTONES=[{k:'1w',l:'1 week',d:7},{k:'1m',l:'1 month',d:30},{k:'3m',l:'3 months',d:90},{k:'6m',l:'6 months',d:180},{k:'1y',l:'1 year',d:365}];
+const KINDS=['Clinical photo','Radiograph','Scan video','Other'];
+
+function status(p){
+  const t=todayStr();
+  if(!p.opDate)return{code:'none',label:'No operation date',key:'9998'};
+  const toOp=days(t,p.opDate);
+  if(toOp>0)return{code:'pre',label:'Operation in '+toOp+' d',key:'9997'};
+  const done=p.done||{};
+  const n=MILESTONES.find(m=>!done[m.k]);
+  if(!n)return{code:'done',label:'Follow-up complete',key:'9999'};
+  const due=addDays(p.opDate,n.d),left=days(t,due);
+  if(left<0)return{code:'overdue',label:n.l+' overdue by '+(-left)+' d',key:due,due,ms:n};
+  if(left<=7)return{code:'soon',label:n.l+' due '+(left===0?'today':'in '+left+' d'),key:due,due,ms:n};
+  return{code:'upcoming',label:n.l+' · '+fmt(due),key:due,due,ms:n};
+}
+
+/* ---------- storage (IndexedDB, in-memory fallback) ---------- */
+let db=null,memMode=false;const mem={patients:new Map(),media:new Map(),blobs:new Map(),meta:new Map()};
+const keyOf=(st,o)=>st==='meta'?o.k:o.id;
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function initDB(){
+  try{
+    db=await new Promise((res,rej)=>{
+      const r=indexedDB.open('patientlog',1);
+      r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('patients',{keyPath:'id'});d.createObjectStore('media',{keyPath:'id'}).createIndex('pid','pid');d.createObjectStore('blobs',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'})};
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));
+    });
+    await all('meta');
+  }catch(e){db=null;memMode=true}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+}
+async function all(st){return memMode?[...mem[st].values()]:rq(db.transaction(st).objectStore(st).getAll())}
+async function get(st,k){return memMode?mem[st].get(k):rq(db.transaction(st).objectStore(st).get(k))}
+async function put(st,o){
+  if(memMode){mem[st].set(keyOf(st,o),o);return}
+  return new Promise((res,rej)=>{const t=db.transaction(st,'readwrite');t.objectStore(st).put(o);t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+}
+async function del(st,k){
+  if(memMode){mem[st].delete(k);return}
+  return new Promise((res,rej)=>{const t=db.transaction(st,'readwrite');t.objectStore(st).delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+}
+async function mediaOf(pid){return memMode?[...mem.media.values()].filter(m=>m.pid===pid):rq(db.transaction('media').objectStore('media').index('pid').getAll(pid))}
+
+/* ---------- passcode ---------- */
+let pinRec=null,locked=false,hiddenAt=0;
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'x'+btoa(s)}}
+function keypad(title,onDone,opts={}){
+  const o=document.createElement('div');o.className='lock';let v='';
+  o.innerHTML='<div style="font-size:42px">🔒</div><div style="font-weight:650;font-size:18px">'+esc(title)+'</div><div class="dots"><i></i><i></i><i></i><i></i></div><div class="pad">'+
+   [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>'+(opts.cancel?'<button class="btn" id="kc">'+esc(opts.cancel)+'</button>':'');
+  const dots=o.querySelectorAll('.dots i');
+  const paint=()=>dots.forEach((d,i)=>d.classList.toggle('on',i<v.length));
+  o.querySelector('.pad').onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;
+    paint();
+    if(v.length===4){const r=await onDone(v);if(r===false){v='';o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake');paint()}else o.remove()}
+  };
+  if(opts.cancel)o.querySelector('#kc').onclick=()=>{o.remove();opts.onCancel&&opts.onCancel()};
+  document.body.appendChild(o);return o;
+}
+function showLock(){
+  if(!pinRec||locked)return;locked=true;
+  keypad('Enter passcode',async v=>{if(await sha(pinRec.salt+v)===pinRec.hash){locked=false;return true}return false});
+}
+function setPin(){
+  keypad('Choose a 4-digit passcode',v1=>{
+    setTimeout(()=>keypad('Confirm passcode',async v2=>{
+      if(v1!==v2)return false;
+      const salt=uid();pinRec={k:'pin',salt,hash:await sha(salt+v1)};await put('meta',pinRec);toast('Passcode set');return true;
+    },{cancel:'Cancel'}),0);return true;
+  },{cancel:'Cancel'});
+}
+async function removePin(){
+  keypad('Enter current passcode',async v=>{if(await sha(pinRec.salt+v)!==pinRec.hash)return false;await del('meta','pin');pinRec=null;toast('Passcode removed');return true},{cancel:'Cancel'});
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();else if(pinRec&&hiddenAt&&Date.now()-hiddenAt>30000)showLock();
+});
+
+/* ---------- sheets ---------- */
+function sheet(html){
+  const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sheet">'+html+'</div>';
+  o.addEventListener('click',e=>{if(e.target===o)o.remove()});document.body.appendChild(o);o.close=()=>o.remove();return o;
+}
+
+/* ---------- state / routing ---------- */
+const S={q:'',f:'all'};let urls=[];
+function freeUrls(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+function url(b){const u=URL.createObjectURL(b);urls.push(u);return u}
+async function render(){
+  freeUrls();
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-'))return renderPatient(h.slice(2));
+  return renderList();
+}
+window.addEventListener('hashchange',render);
+
+/* ---------- list view ---------- */
+async function renderList(){
+  const ps=await all('patients');
+  const rows=ps.map(p=>({p,s:status(p)})).sort((a,b)=>a.s.key<b.s.key?-1:a.s.key>b.s.key?1:a.p.name.localeCompare(b.p.name));
+  const cnt={all:rows.length,overdue:0,soon:0,upcoming:0,done:0};
+  rows.forEach(r=>{const c=r.s.code==='pre'||r.s.code==='none'?'upcoming':r.s.code;cnt[c]++;r.g=c});
+  const q=S.q.trim().toLowerCase();
+  const shown=rows.filter(r=>(S.f==='all'||r.g===S.f)&&(!q||(r.p.name+' '+(r.p.phone||'')+' '+(r.p.opType||'')).toLowerCase().includes(q)));
+  const chips=[['all','All'],['overdue','Overdue'],['soon','Due soon'],['upcoming','Upcoming'],['done','Complete']];
+  $('#app').innerHTML=
+   '<header><h1>Patients</h1><button class="ib" id="menu" aria-label="Menu">⋯</button><button class="ib pri" id="add" aria-label="Add patient">+</button></header><div class="wrap">'+
+   (memMode?'<div class="warn">⚠️ Storage is unavailable in this browser. Data will be lost when you close the page. Export backups often.</div>':'')+
+   '<input type="search" id="q" placeholder="Search name, phone, operation" value="'+esc(S.q)+'">'+
+   '<div class="chips">'+chips.map(c=>'<button class="chip'+(S.f===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+' '+cnt[c[0]]+'</button>').join('')+'</div>'+
+   (shown.length?shown.map(r=>{const p=r.p;return'<div class="card pc" data-id="'+p.id+'"><div class="row"><div style="min-width:0"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.phone||'No phone')+'</div></div><span class="badge b-'+r.s.code+'">'+esc(r.s.label)+'</span></div>'+
+     '<div class="meta"><div><b>Operation date</b>'+(p.opDate?fmt(p.opDate):'—')+'</div><div><b>Type of operation</b>'+esc(p.opType||'—')+'</div></div></div>'}).join(''):
+     '<div class="empty">'+(ps.length?'No patient matches.':'No patients yet.<br>Tap <b>+</b> to add the first one.')+'</div>')+'</div>';
+  $('#add').onclick=()=>editPatient();
+  $('#menu').onclick=openMenu;
+  $('#q').oninput=e=>{S.q=e.target.value;const pos=e.target.selectionStart;renderList().then(()=>{const i=$('#q');i.focus();i.setSelectionRange(pos,pos)})};
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.f=c.dataset.f;renderList()});
+  document.querySelectorAll('.pc').forEach(c=>c.onclick=()=>{location.hash='p-'+c.dataset.id});
+}
+
+/* ---------- patient form ---------- */
+function editPatient(p){
+  const n=!p;p=p||{id:uid(),name:'',phone:'',opDate:todayStr(),opType:'',notes:'',done:{},created:Date.now()};
+  const s=sheet('<h3>'+(n?'New patient':'Edit patient')+'</h3>'+
+   '<label class="f">Full name</label><input type="text" id="fn" value="'+esc(p.name)+'" autocomplete="off">'+
+   '<label class="f">Phone number</label><input type="tel" id="fp" value="'+esc(p.phone)+'">'+
+   '<label class="f">Date of operation</label><input type="date" id="fd" value="'+esc(p.opDate)+'">'+
+   '<label class="f">Type of operation</label><input type="text" id="ft" value="'+esc(p.opType)+'" autocomplete="off">'+
+   '<label class="f">Notes</label><textarea id="fnotes" rows="3">'+esc(p.notes)+'</textarea>'+
+   '<button class="btn pri blk" id="sv">Save</button><button class="btn blk" id="cx">Cancel</button>');
+  s.querySelector('#cx').onclick=s.close;
+  s.querySelector('#sv').onclick=async()=>{
+    const name=s.querySelector('#fn').value.trim();if(!name){toast('Name is required');return}
+    Object.assign(p,{name,phone:s.querySelector('#fp').value.trim(),opDate:s.querySelector('#fd').value,opType:s.querySelector('#ft').value.trim(),notes:s.querySelector('#fnotes').value.trim()});
+    try{await put('patients',p)}catch(e){toast('Could not save: storage error');return}
+    s.close();if(n)location.hash='p-'+p.id;else render();
+  };
+}
+
+/* ---------- patient detail ---------- */
+async function renderPatient(id){
+  const p=await get('patients',id);
+  if(!p){location.hash='';return}
+  const ms=await mediaOf(id);const st=status(p);const t=todayStr();
+  const groups={};ms.forEach(m=>(groups[m.visit]=groups[m.visit]||[]).push(m));
+  const visits=Object.keys(groups).sort().reverse();
+  $('#app').innerHTML=
+   '<header><button class="ib" id="bk" aria-label="Back">‹</button><h1>'+esc(p.name)+'</h1><button class="ib" id="ed" aria-label="Edit">✎</button></header><div class="wrap">'+
+   '<div class="card"><div class="row"><div><div class="sub" style="color:var(--mut)">'+(p.phone?'<a href="tel:'+esc(p.phone.replace(/[^\d+]/g,''))+'">'+esc(p.phone)+'</a>':'No phone')+'</div></div><span class="badge b-'+st.code+'">'+esc(st.label)+'</span></div>'+
+   '<div class="pc"><div class="meta"><div><b>Operation date</b>'+(p.opDate?fmt(p.opDate):'—')+'</div><div><b>Type of operation</b>'+esc(p.opType||'—')+'</div></div></div>'+
+   (p.notes?'<div class="mut" style="margin-top:10px;white-space:pre-wrap">'+esc(p.notes)+'</div>':'')+'</div>'+
+   '<h2>Follow-up schedule</h2><div class="card">'+MILESTONES.map(m=>{
+      const due=p.opDate?addDays(p.opDate,m.d):null,dn=!!(p.done||{})[m.k];
+      const late=due&&!dn&&days(t,due)<0;
+      return'<label class="ms"><input type="checkbox" data-k="'+m.k+'"'+(dn?' checked':'')+'><span class="l">'+m.l+'<div class="d" style="'+(late?'color:var(--red);font-weight:600':'')+'">'+(due?fmt(due)+(late?' · overdue':dn?' · done':''):'No operation date')+'</div></span></label>'}).join('')+'</div>'+
+   '<h2>Images &amp; videos</h2>'+
+   '<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" style="margin-top:0">Visit date</label><input type="date" id="vd" value="'+t+'"></div>'+
+   '<div><label class="f" style="margin-top:0">Type</label><select id="vk">'+KINDS.map(k=>'<option>'+k+'</option>').join('')+'</select></div></div>'+
+   '<input type="file" id="fl" accept="image/*,video/*" multiple hidden><button class="btn pri blk" id="up">＋ Add photos / radiographs / videos</button><div class="mut" id="upst" style="margin-top:6px"></div></div>'+
+   (visits.length?visits.map(v=>'<div class="vh">'+fmt(v)+(p.opDate?' <span class="mut">· '+(days(p.opDate,v)>=0?'D+'+days(p.opDate,v):'D'+days(p.opDate,v))+'</span>':'')+'</div><div class="grid">'+
+      groups[v].sort((a,b)=>a.added-b.added).map(m=>'<div class="tile" data-m="'+m.id+'"><span class="tg">'+esc(m.kind)+'</span></div>').join('')+'</div>').join(''):'<div class="empty">No images yet.</div>')+
+   '<button class="btn dng blk" id="dp" style="margin-top:28px">Delete patient</button></div>';
+  $('#bk').onclick=()=>{location.hash=''};
+  $('#ed').onclick=()=>editPatient(p);
+  document.querySelectorAll('.ms input').forEach(i=>i.onchange=async()=>{p.done=p.done||{};if(i.checked)p.done[i.dataset.k]=t;else delete p.done[i.dataset.k];await put('patients',p);renderPatient(id)});
+  $('#up').onclick=()=>$('#fl').click();
+  $('#fl').onchange=async e=>{
+    const files=[...e.target.files];if(!files.length)return;
+    const visit=$('#vd').value||t,kind=$('#vk').value;let n=0;
+    for(const f of files){
+      $('#upst').textContent='Saving '+(++n)+' / '+files.length+'…';
+      try{await addMedia(id,f,visit,kind)}catch(err){toast('Storage full or blocked');break}
+    }
+    renderPatient(id);
+  };
+  document.querySelectorAll('.tile').forEach(el=>{
+    const m=ms.find(x=>x.id===el.dataset.m);
+    if(m.thumb){const im=document.createElement('img');im.src=url(m.thumb);im.alt='';el.prepend(im)}
+    else if(m.type.startsWith('video/')){el.insertAdjacentHTML('afterbegin','<span class="pl">▶</span>')}
+    else{el.insertAdjacentHTML('afterbegin','<span class="pl" style="font-size:22px">🖼</span>')}
+    if(m.thumb&&m.type.startsWith('video/'))el.insertAdjacentHTML('beforeend','<span class="pl">▶</span>');
+    el.onclick=()=>openMedia(m,p);
+  });
+  $('#dp').onclick=()=>{
+    const s=sheet('<h3>Delete '+esc(p.name)+'?</h3><p class="mut">This permanently deletes the patient and all their images and videos from this device.</p><button class="btn dng blk" id="y">Delete permanently</button><button class="btn blk" id="n">Cancel</button>');
+    s.querySelector('#n').onclick=s.close;
+    s.querySelector('#y').onclick=async()=>{for(const m of ms){await del('blobs',m.id);await del('media',m.id)}await del('patients',id);s.close();location.hash=''};
+  };
+}
+
+/* ---------- media ---------- */
+async function imgThumb(f){
+  try{
+    const bm=await createImageBitmap(f);const s=Math.min(1,360/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+  }catch(e){return null}
+}
+function vidThumb(f){
+  const work=new Promise(res=>{
+    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+    const u=URL.createObjectURL(f);v.src=u;
+    const done=b=>{URL.revokeObjectURL(u);res(b)};
+    v.onerror=()=>done(null);
+    v.onloadeddata=()=>{v.currentTime=Math.min(0.3,(v.duration||1)/2)};
+    v.onseeked=()=>{try{const s=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>done(b),'image/jpeg',.72)}catch(e){done(null)}};
+  });
+  return Promise.race([work,new Promise(r=>setTimeout(()=>r(null),5000))]);
+}
+async function addMedia(pid,f,visit,kind){
+  const id=uid(),isV=f.type.startsWith('video/');
+  const thumb=isV?await vidThumb(f):await imgThumb(f);
+  if(isV&&kind==='Clinical photo')kind='Scan video';
+  await put('blobs',{id,blob:f});
+  await put('media',{id,pid,visit,kind,name:f.name||'file',type:f.type||'application/octet-stream',size:f.size,thumb,added:Date.now()});
+}
+async function openMedia(m,p){
+  const rec=await get('blobs',m.id);if(!rec){toast('File missing');return}
+  const u=url(rec.blob),isV=m.type.startsWith('video/');
+  const o=document.createElement('div');o.className='lb';
+  o.innerHTML='<div class="top"><div><b>'+esc(p.name)+'</b><small>'+esc(m.kind)+' · '+fmt(m.visit)+'</small></div><button class="ib" id="x">✕</button></div><div class="body">'+
+    (isV?'<video src="'+u+'" controls playsinline autoplay></video>':'<img src="'+u+'" alt="">')+'</div><div class="bot"><button class="btn blk dng" id="d" style="margin:0">Delete</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('#x').onclick=()=>o.remove();
+  o.querySelector('#d').onclick=()=>{
+    const s=sheet('<h3>Delete this file?</h3><button class="btn dng blk" id="y">Delete</button><button class="btn blk" id="n">Cancel</button>');
+    s.style.zIndex=70;s.querySelector('#n').onclick=s.close;
+    s.querySelector('#y').onclick=async()=>{await del('blobs',m.id);await del('media',m.id);s.close();o.remove();renderPatient(p.id)};
+  };
+}
+
+/* ---------- backup (store-only ZIP) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){ // files:[{name,blob}]
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const dt=new Date(),time=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),date=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  for(const f of files){
+    const data=new Uint8Array(await f.blob.arrayBuffer()),name=enc.encode(f.name),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,time,true);lh.setUint16(12,date,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(lh.buffer,name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,time,true);ch.setUint16(14,date,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,off,true);
+    cd.push(ch.buffer,name);off+=30+name.length+data.length;
+  }
+  const cdSize=cd.reduce((a,b)=>a+b.byteLength,0);
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:'application/zip'});
+}
+async function readZip(file){
+  const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder();
+  let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('Not a valid backup');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('Corrupt backup');
+    const csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));
+    const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true),ds=lo+30+lnl+lxl;
+    out[name]=new Blob([buf.slice(ds,ds+csize)]);
+    p+=46+nl+xl+cl;
+  }
+  return out;
+}
+async function saveFile(blob,filename){
+  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename,data:blob});return true}}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return true}catch(e){}
+  try{const f=new File([blob],filename,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){}
+  return false;
+}
+async function exportAll(){
+  toast('Preparing backup…');
+  const patients=await all('patients'),media=await all('media'),files=[];
+  const metaOut=[];
+  for(const m of media){const b=await get('blobs',m.id);if(!b)continue;files.push({name:'media/'+m.id,blob:b.blob});const{thumb,...rest}=m;metaOut.push(rest)}
+  files.unshift({name:'data.json',blob:new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),patients,media:metaOut})],{type:'application/json'})});
+  const zip=await makeZip(files);
+  const ok=await saveFile(zip,'patientlog-backup-'+todayStr()+'.zip');
+  toast(ok?'Backup ready ('+(zip.size/1048576).toFixed(1)+' MB)':'Could not save the file here');
+}
+async function importAll(file){
+  try{
+    const z=await readZip(file);if(!z['data.json'])throw new Error('data.json missing');
+    const d=JSON.parse(await z['data.json'].text());let n=0;
+    for(const p of d.patients)await put('patients',p);
+    for(const m of d.media){const b=z['media/'+m.id];if(!b)continue;const blob=new Blob([b],{type:m.type});
+      const th=m.type.startsWith('video/')?await vidThumb(blob):await imgThumb(blob);
+      await put('blobs',{id:m.id,blob});await put('media',{...m,thumb:th});n++}
+    toast('Imported '+d.patients.length+' patients, '+n+' files');render();
+  }catch(e){toast('Import failed: '+e.message)}
+}
+
+/* ---------- menu ---------- */
+async function openMenu(){
+  let info='';
+  try{const e=await navigator.storage.estimate();info=(e.usage/1048576).toFixed(0)+' MB used on this device'}catch(e){}
+  const s=sheet('<h3>Backup &amp; security</h3><p class="mut">'+esc(info)+(memMode?' · temporary storage only':'')+'</p>'+
+   '<button class="btn blk" id="ex">⬇️ Export full backup (.zip)</button>'+
+   '<input type="file" id="imf" accept=".zip,application/zip" hidden><button class="btn blk" id="im">⬆️ Import a backup</button>'+
+   (pinRec?'<button class="btn blk" id="lk">🔒 Lock now</button><button class="btn blk" id="rp">Remove passcode</button>':'<button class="btn blk" id="sp">🔑 Set a passcode</button>')+
+   '<p class="mut" style="margin-top:16px">Everything is stored only on this device. Export a backup regularly: if Safari data is cleared, or the phone is lost, nothing can be recovered. The passcode locks the app screen; it does not encrypt files, so keep the iPhone passcode on too.</p>'+
+   '<p class="mut">Install: in Safari tap Share → Add to Home Screen.</p>');
+  s.querySelector('#ex').onclick=()=>{s.close();exportAll()};
+  s.querySelector('#im').onclick=()=>s.querySelector('#imf').click();
+  s.querySelector('#imf').onchange=e=>{const f=e.target.files[0];s.close();if(f)importAll(f)};
+  const q=id=>s.querySelector(id);
+  if(q('#lk'))q('#lk').onclick=()=>{s.close();showLock()};
+  if(q('#rp'))q('#rp').onclick=()=>{s.close();removePin()};
+  if(q('#sp'))q('#sp').onclick=()=>{s.close();setPin()};
+}
+
+/* ---------- boot ---------- */
+(function icon(){
+  try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0f766e';x.fillRect(0,0,180,180);x.fillStyle='#fff';
+   x.fillRect(74,40,32,100);x.fillRect(40,74,100,32);$('#icon').href=c.toDataURL('image/png')}catch(e){}
+})();
+(async()=>{
+  await initDB();
+  try{pinRec=(await get('meta','pin'))||null}catch(e){}
+  await render();
+  showLock();
+})();
+</script>
+</body>
+</html>
